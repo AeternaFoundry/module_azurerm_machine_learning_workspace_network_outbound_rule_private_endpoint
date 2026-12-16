@@ -37,6 +37,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.machine_learning_workspace_network_outbound_rule_private_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.machine_learning_workspace_network_outbound_rule_private_endpoints : (
         length(v.service_resource_id) > 0
       )
     ])
@@ -48,8 +56,7 @@ EOT
         contains(["vault", "amlworkspace", "blob", "table", "queue", "file", "web", "dfs", "redisCache"], v.sub_resource_target)
       )
     ])
-    error_message = "must be one of: vault, amlworkspace, blob, table, queue, file, web, dfs, redisCache"
+    error_message = "must be one of: \"vault\", \"amlworkspace\", \"blob\", \"table\", \"queue\", \"file\", \"web\", \"dfs\", \"redisCache\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
